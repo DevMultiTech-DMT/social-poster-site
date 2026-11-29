@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Returning to Social Poster</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Returning to Social Poster…</h1>
+    <p id="msg">Sending you back to Social Poster on your computer.</p>
+  </main>
+  <script>
+    // Meta only accepts public https addresses after login, so it sends you here first.
+    // This page only forwards the login result to Social Poster running on your own
+    // computer (localhost). It always goes to that one fixed address and nowhere else.
+    (function () {
+      var target = new URL('http://localhost:3000/auth/instagram/callback');
+      var from = new URLSearchParams(window.location.search);
+      var keys = ['code', 'state', 'error', 'error_code', 'error_reason', 'error_description', 'error_message'];
+      var found = false;
+      keys.forEach(function (k) {
+        if (from.has(k)) { target.searchParams.set(k, from.get(k)); found = true; }
+      });
+      if (!found) {
+        document.getElementById('msg').textContent = 'Nothing to pass on. Open Social Poster and click Connect again.';
+        return;
+      }
+      document.getElementById('msg').textContent =
+        'If nothing happens, make sure Social Poster is running on this computer (npm run dev), then click Connect again.';
+      window.location.replace(target.toString());
+    })();
+  </script>
+</body>
+</html>
